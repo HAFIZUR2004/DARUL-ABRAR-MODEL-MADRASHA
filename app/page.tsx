@@ -41,14 +41,14 @@ interface EventItem {
 }
 
 const staticSettings = {
-  madrasaNameBn: "আল-মুহিব মডেল মাদ্রাসা",
-  madrasaNameEn: "Al-Muhib Model Madrasa",
+  madrasaNameBn: "দারুল আবরার মডেল মাদরাসা",
+  madrasaNameEn: "Darul Abrar Model Madrasa",
 };
 
 const stats = [
-  { key: "students", value: "১২০০+", icon: Users },
-  { key: "teachers", value: "৫০+", icon: GraduationCap },
-  { key: "departments", value: "০৮", icon: BookOpen },
+  { key: "students", value: "১6০+", icon: Users },
+  { key: "teachers", value: "৫+", icon: GraduationCap },
+  { key: "departments", value: "০3", icon: BookOpen },
   { key: "success", value: "১০০%", icon: Heart },
 ];
 
@@ -384,7 +384,7 @@ export default function Home() {
                 {/* Principal Image - Responsive Circle on Mobile, Rounded on Desktop */}
                 <div className="relative w-36 h-36 md:w-52 md:h-64 shrink-0 rounded-full md:rounded-[2rem] overflow-hidden border-4 md:border-8 border-white shadow-xl ring-1 ring-slate-100">
                   <Image
-                    src="https://i.ibb.co.com/ycMQmc0K/nurujzzamn.jpg"
+                    src="https://i.ibb.co.com/1JvdQjbk/Gemini-Generated-Image-1t0mu11t0mu11t0m.jpg"
                     alt="Principal"
                     fill
                     className="object-cover object-top"

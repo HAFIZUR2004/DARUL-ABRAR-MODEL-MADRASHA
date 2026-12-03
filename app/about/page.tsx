@@ -250,7 +250,7 @@ export default function About() {
           <div className="bg-gray-50 rounded-[2.5rem] p-8 text-center space-y-6 transition-all group-hover:bg-white group-hover:shadow-2xl border border-transparent group-hover:border-primary/10">
             <div className="relative w-40 h-40 mx-auto">
               <Image
-                src="https://i.ibb.co.com/ycMQmc0K/nurujzzamn.jpg"
+                src="https://i.ibb.co.com/1JvdQjbk/Gemini-Generated-Image-1t0mu11t0mu11t0m.jpg"
                 alt={member.name}
                 fill
                 unoptimized

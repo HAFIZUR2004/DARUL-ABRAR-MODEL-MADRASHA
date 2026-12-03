@@ -54,7 +54,7 @@ export default function Footer() {
     ? language === 'bn'
       ? settings.madrasaNameBn
       : settings.madrasaNameEn
-    : 'আল-মুহিব মডেল মাদ্রাসা';
+    : ' দারুল আবরার মডেল মাদরাসা';
 
   const address = settings?._id
     ? language === 'bn'
@@ -108,8 +108,8 @@ export default function Footer() {
             >
               <div className="w-14 h-14 rounded-2xl bg-white p-1.5 shadow-lg shadow-black/20 group-hover:scale-105 transition-transform duration-300 shrink-0">
                 <img
-                  src="/Images/logoalmuhib.png"
-                  alt="Al-Muhib Model Madrasa Logo"
+                  src="https://i.ibb.co.com/1J4wtPZT/Whats-App-Image-2026-12-02-at-7-53-50-PM.png"
+                  alt="Darul Abrar Model Madrasa Logo"
                   className="w-full h-full object-contain"
                 />
               </div>
@@ -120,7 +120,7 @@ export default function Footer() {
                 </span>
 
                 <span className="text-[10px] text-amber-400 font-bold tracking-[2px] uppercase mt-1">
-                  Al-Muhib Model Madrasa
+                  Darul Abrar Model Madrasa
                 </span>
               </div>
             </Link>

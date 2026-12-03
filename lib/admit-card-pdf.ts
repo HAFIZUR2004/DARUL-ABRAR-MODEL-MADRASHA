@@ -56,8 +56,8 @@ const CANVAS_SCALE = 2;
 
 const LOGO_PATH = "/Images/logoalmuhib.png";
 
-const SCHOOL_NAME_BN = "আল মুহিব মডেল মাদ্রাসা";
-const SCHOOL_NAME_EN = "AL-MUHIB MODEL MADRASA";
+const SCHOOL_NAME_BN = "দারুল আবরার মডেল মাদরাসা";
+const SCHOOL_NAME_EN = "DARUL ABRAR MODEL MADRASA";
 
 const PDF_DATE = () =>
   new Date().toLocaleDateString("en-GB", {
@@ -224,6 +224,13 @@ function buildAdmitCardHTML(
     <section class="admit-card">
       <div class="outer-border">
         <div class="inner-border">
+
+          <!-- Full-page institution logo watermark -->
+          ${
+            logo
+              ? `<img class="watermark" src="${logo}" alt="" />`
+              : ""
+          }
 
           <header class="header">
 
@@ -411,14 +418,33 @@ function getStyles(): string {
       box-sizing: border-box;
     }
 
-    .inner-border {
-      width: 100%;
-      height: auto;
+  .inner-border {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       border: 1px solid ${RED};
       padding: 10px;
+    }
+
+    /* Full-page institution logo watermark */
+    .watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 430px;
+      height: 430px;
+      max-width: 75%;
+      object-fit: contain;
+      opacity: 0.07;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Keep all admit-card content above the watermark */
+    .inner-border > *:not(.watermark) {
       position: relative;
-      overflow: visible;
-      box-sizing: border-box;
+      z-index: 1;
     }
 
     /* HEADER */
@@ -492,26 +518,26 @@ function getStyles(): string {
       background: ${LIME};
     }
 
-    .photo {
-      width: 58px;
-      height: 68px;
-      flex-shrink: 0;
-      border: 2px solid ${GREEN};
-      background: #F4F7F5;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-size: 8px;
-      color: ${GREEN};
-      overflow: hidden;
-    }
+.photo {
+  width: 90px;
+  height: 110px;
+  flex-shrink: 0;
+  border: 2px solid ${GREEN};
+  background: #F4F7F5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 9px;
+  color: ${GREEN};
+  overflow: hidden;
+}
 
-    .photo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
     /* DOCUMENT TITLE */
 

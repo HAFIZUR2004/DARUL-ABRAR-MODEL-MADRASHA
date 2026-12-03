@@ -69,17 +69,17 @@ export default function Navbar() {
               <Link href="/" className="flex items-center space-x-3">
                 <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-full flex items-center justify-center shrink-0 overflow-hidden bg-white">
   <img
-    src="/Images/logoalmuhib.png"
+    src="https://i.ibb.co.com/1J4wtPZT/Whats-App-Image-2026-12-02-at-7-53-50-PM.png"
     alt="Al Hera Logo"
     className="w-full h-full object-contain"
   />
 </div>
                 <div className="flex flex-col">
                   <span className="text-lg lg:text-xl font-bold text-primary leading-tight">
-                    {language === 'bn' ? 'আল মুহিব মডেল মাদ্রাসা' : 'Al-Muhib Model Madrasa'}
+                    {language === 'bn' ? 'দারুল আবরার মডেল মাদরাসা' : 'Darul Abrar Model Madrasa'}
                   </span>
                   <span className="text-[9px] lg:text-[10px] text-secondary font-bold uppercase tracking-widest">
-                    Al-Muhib Model Madrasa
+                    Darul Abrar Model Madrasa
                   </span>
                 </div>
               </Link>
