@@ -25,8 +25,8 @@ export const translations = {
       principalGreeting: "আস-সালামু আলাইকুম",
       principalQuote:
         "আমাদের মাদ্রাসায় আপনাকে স্বাগতম। আমরা বিশ্বাস করি যে দ্বীনি শিক্ষা ও আধুনিক জ্ঞানের সমন্বয়ে একজন পরিপূর্ণ মানুষ গড়ে তোলা সম্ভব।",
-      principalName: "মাওলানা মোঃ নুরুজ্জামান (বিএ অনার্স ইসলামিক স্টাডিজ)",
-      principalRole: "অধ্যক্ষ, দারুল আবরার মডেল মাদরাসা",
+      principalName: "হাঃ মাঃ মোঃ মিরাজুল ইসলাম রুহানি",
+      principalRole: "অধ্যক্ষ,দারুল আবরার মডেল মাদরাসা",
       featuresTitle: "আমাদের বৈশিষ্ট্য",
       featuresSubtitle: "আমরা কেন আলাদা",
       feature1Title: "দ্বীনি শিক্ষা",
@@ -350,8 +350,8 @@ export const translations = {
       principalGreeting: "As-Salamu Alaikum",
       principalQuote:
         "Welcome to our Madrasa. We believe that combining religious and modern education can create a complete human being.",
-      principalName: "Maulana Mohamma Nuruzzaman BA Honours in Islamic Studies",
-      principalRole: "Principal, Al-Muhib Model Madrasa",
+      principalName: "Ha. Ma. Md. Mirajul Islam Ruhani",
+      principalRole: "Principal, Darul Abrar Model Madrasa",
       featuresTitle: "Our Features",
       featuresSubtitle: "Why We Are Different",
       feature1Title: "Religious Education",

@@ -8,7 +8,7 @@ import { Toaster } from "sonner";
 import SmoothScroll from "@/components/SmoothScroll/page";
 
 export const metadata: Metadata = {
-  title: "Al-Muhib Model Madrasa",
+  title: "Darul Abrar Model Madrasa",
   description: "Islamic Education Center",
 };
 

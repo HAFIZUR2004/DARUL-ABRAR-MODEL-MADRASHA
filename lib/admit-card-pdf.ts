@@ -1,4 +1,3 @@
-
 import type { jsPDF as JsPDFType } from "jspdf";
 
 /* ========================= INTERFACES ========================= */
@@ -147,17 +146,13 @@ function getStudentRoutine(
   if (!studentClass) return [];
 
   return (Array.isArray(exam.routine) ? exam.routine : [])
-    .filter(
-      (item) =>
-        normalizeClass(item.admissionClass) === studentClass,
-    )
+    .filter((item) => normalizeClass(item.admissionClass) === studentClass)
     .sort((a, b) => {
       const dateA = new Date(a.examDate).getTime();
       const dateB = new Date(b.examDate).getTime();
 
       return (
-        (Number.isNaN(dateA) ? 0 : dateA) -
-        (Number.isNaN(dateB) ? 0 : dateB)
+        (Number.isNaN(dateA) ? 0 : dateA) - (Number.isNaN(dateB) ? 0 : dateB)
       );
     });
 }
@@ -175,9 +170,7 @@ function buildAdmitCardHTML(
   const routineRows = routine
     .map(
       (item, index) => `
-        <tr style="background:${
-          index % 2 ? "#F4F7F5" : "#FFFFFF"
-        }">
+        <tr style="background:${index % 2 ? "#F4F7F5" : "#FFFFFF"}">
           <td>${index + 1}</td>
 
           <td>
@@ -213,10 +206,11 @@ function buildAdmitCardHTML(
     .map((item) => `<li>${escapeHtml(item)}</li>`)
     .join("");
 
-  const info = (label: string, value?: string) => `
-    <div class="info-item">
-      <span class="info-label">${escapeHtml(label)}</span>
-      <strong>${escapeHtml(value || "—")}</strong>
+  const infoRow = (label: string, value?: string, isBn = false) => `
+    <div class="info-row">
+      <span class="info-label ${isBn ? "bn-text" : ""}">${escapeHtml(label)}</span>
+      <span class="info-colon">:</span>
+      <strong class="${isBn ? "bn-text" : ""}">${escapeHtml(value || "—")}</strong>
     </div>
   `;
 
@@ -226,11 +220,7 @@ function buildAdmitCardHTML(
         <div class="inner-border">
 
           <!-- Full-page institution logo watermark -->
-          ${
-            logo
-              ? `<img class="watermark" src="${logo}" alt="" />`
-              : ""
-          }
+          ${logo ? `<img class="watermark" src="${logo}" alt="" />` : ""}
 
           <header class="header">
 
@@ -243,7 +233,7 @@ function buildAdmitCardHTML(
             </div>
 
             <div class="school-info">
-              <h1>${SCHOOL_NAME_BN}</h1>
+              <h1 class="bn-text">${SCHOOL_NAME_BN}</h1>
               <h2>${SCHOOL_NAME_EN}</h2>
 
               <div class="accent"></div>
@@ -256,13 +246,7 @@ function buildAdmitCardHTML(
               </p>
             </div>
 
-            <div class="photo">
-              ${
-                photo
-                  ? `<img src="${photo}" alt="Student photo">`
-                  : `<span>STUDENT<br>PHOTO</span>`
-              }
-            </div>
+            <div class="header-spacer" aria-hidden="true"></div>
 
           </header>
 
@@ -274,7 +258,7 @@ function buildAdmitCardHTML(
 
             ${
               exam.examNameBn
-                ? `<span>${escapeHtml(exam.examNameBn)}</span>`
+                ? `<span class="bn-text">${escapeHtml(exam.examNameBn)}</span>`
                 : ""
             }
 
@@ -286,21 +270,31 @@ function buildAdmitCardHTML(
             STUDENT INFORMATION
           </div>
 
-          <div class="student-grid">
+          <div class="student-info-wrapper">
+            <div class="student-details-col">
+              ${infoRow("Student Name", student.studentNameEn)}
+              ${infoRow("বাংলা নাম", student.studentNameBn, true)}
+              ${infoRow("Student ID", student.studentId)}
+              ${infoRow("Admission ID", student.admissionId)}
+              ${infoRow("Father's Name", student.fatherName)}
+              ${infoRow("Mother's Name", student.motherName)}
+              ${infoRow("Class", student.admissionClass)}
+              ${infoRow("Department", departmentLabel(student.department), true)}
+              ${infoRow("Roll", student.rollNo)}
+              ${infoRow("Section", student.section)}
+              ${infoRow("Date of Birth", formatDate(student.dob))}
+              ${infoRow("Guardian Phone", student.guardianPhone)}
+            </div>
 
-            ${info("Student Name", student.studentNameEn)}
-            ${info("বাংলা নাম", student.studentNameBn)}
-            ${info("Student ID", student.studentId)}
-            ${info("Admission ID", student.admissionId)}
-            ${info("Father's Name", student.fatherName)}
-            ${info("Mother's Name", student.motherName)}
-            ${info("Class", student.admissionClass)}
-            ${info("Department", departmentLabel(student.department))}
-            ${info("Roll", student.rollNo)}
-            ${info("Section", student.section)}
-            ${info("Date of Birth", formatDate(student.dob))}
-            ${info("Guardian Phone", student.guardianPhone)}
-
+            <div class="student-photo-col">
+              <div class="photo">
+                ${
+                  photo
+                    ? `<img src="${photo}" alt="Student photo">`
+                    : `<span>STUDENT<br>PHOTO</span>`
+                }
+              </div>
+            </div>
           </div>
 
           <div class="section-heading routine-heading">
@@ -384,7 +378,11 @@ function buildAdmitCardHTML(
 
 function getStyles(): string {
   return `
-    * {
+    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
     }
 
@@ -392,9 +390,13 @@ function getStyles(): string {
     body {
       margin: 0;
       padding: 0;
-      font-family: Arial, "Noto Sans Bengali", sans-serif;
+      font-family: "Hind Siliguri", Arial, sans-serif;
       color: ${TEXT};
       background: #ffffff;
+    }
+
+    .bn-text {
+      font-family: "Hind Siliguri", Arial, sans-serif;
     }
 
     /* CARD */
@@ -418,7 +420,7 @@ function getStyles(): string {
       box-sizing: border-box;
     }
 
-  .inner-border {
+    .inner-border {
       position: relative;
       isolation: isolate;
       overflow: hidden;
@@ -466,7 +468,7 @@ function getStyles(): string {
       justify-content: center;
       color: ${GREEN};
       font-size: 10px;
-      font-weight: bold;
+      font-weight: 700;
       text-align: center;
     }
 
@@ -474,6 +476,11 @@ function getStyles(): string {
       width: 100%;
       height: 100%;
       object-fit: contain;
+    }
+
+    .header-spacer {
+      width: 66px;
+      flex-shrink: 0;
     }
 
     .school-info {
@@ -485,9 +492,9 @@ function getStyles(): string {
     .school-info h1 {
       margin: 0;
       color: ${GREEN};
-      font-size: 23px;
-      line-height: 1.35;
-      font-weight: 800;
+      font-size: 24px;
+      line-height: 1.3;
+      font-weight: 700;
     }
 
     .school-info h2 {
@@ -495,7 +502,7 @@ function getStyles(): string {
       color: ${RED};
       font-size: 12px;
       line-height: 1.3;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: 0.4px;
     }
 
@@ -518,27 +525,6 @@ function getStyles(): string {
       background: ${LIME};
     }
 
-.photo {
-  width: 90px;
-  height: 110px;
-  flex-shrink: 0;
-  border: 2px solid ${GREEN};
-  background: #F4F7F5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 9px;
-  color: ${GREEN};
-  overflow: hidden;
-}
-
-.photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
     /* DOCUMENT TITLE */
 
     .document-title {
@@ -552,20 +538,21 @@ function getStyles(): string {
       background: ${GREEN};
       color: #ffffff;
       font-size: 14px;
-      font-weight: 900;
+      font-weight: 700;
       letter-spacing: 1.5px;
     }
 
     .document-title p {
       margin: 5px 0 2px;
       font-size: 13px;
-      font-weight: bold;
+      font-weight: 700;
       line-height: 1.4;
     }
 
     .document-title span {
       display: block;
-      font-size: 10px;
+      font-size: 11px;
+      font-weight: 600;
       line-height: 1.4;
     }
 
@@ -584,46 +571,93 @@ function getStyles(): string {
       padding: 6px 9px;
       font-size: 10px;
       line-height: 1.4;
-      font-weight: bold;
+      font-weight: 700;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
 
-    /* STUDENT INFORMATION */
+    /* STUDENT INFORMATION + OPPOSITE PHOTO */
 
-    .student-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0 14px;
+    .student-info-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
       border: 1px solid ${BORDER};
-      padding: 5px 8px;
+      padding: 8px 12px;
       margin-bottom: 5px;
+      background: rgba(255, 255, 255, 0.85);
     }
 
-    .info-item {
+    .student-details-col {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 18px;
+    }
+
+    .info-row {
       display: flex;
       align-items: baseline;
-      gap: 7px;
+      gap: 6px;
       padding: 4px 2px;
       border-bottom: 1px dashed ${BORDER};
-      font-size: 10px;
+      font-size: 10.5px;
       line-height: 1.4;
       min-width: 0;
     }
 
     .info-label {
       color: ${GREEN};
-      font-weight: bold;
-      min-width: 112px;
+      font-weight: 700;
+      min-width: 98px;
       flex-shrink: 0;
     }
 
-    .info-item strong {
+    .info-colon {
+      color: ${GREEN};
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .info-row strong {
       overflow-wrap: anywhere;
       font-weight: 600;
       min-width: 0;
+    }
+
+    .student-photo-col {
+      width: 115px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 4px;
+    }
+
+    .photo {
+      width: 105px;
+      height: 125px;
+      border: 2px solid ${GREEN};
+      background: #F4F7F5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: ${GREEN};
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    .photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     /* EXAM ROUTINE */
@@ -643,10 +677,8 @@ function getStyles(): string {
     .routine-table th {
       background: #EAF6EF;
       color: ${GREEN};
-      font-weight: bold;
+      font-weight: 700;
     }
-
-    /* ALL ROUTINE HEADERS AND ROW CONTENT CENTER */
 
     .routine-table th,
     .routine-table td {
@@ -671,8 +703,6 @@ function getStyles(): string {
       break-inside: avoid;
     }
 
-    /* SUBJECT BANGLA NAME CENTER */
-
     .routine-table td strong {
       display: block;
       text-align: center;
@@ -682,7 +712,8 @@ function getStyles(): string {
     .bn {
       display: block;
       text-align: center;
-      font-size: 9px;
+      font-size: 9.5px;
+      font-family: "Hind Siliguri", Arial, sans-serif;
       color: ${MUTED};
       margin-top: 2px;
     }
@@ -702,7 +733,7 @@ function getStyles(): string {
       padding: 7px 10px;
       border: 1px solid ${BORDER};
       background: #F4F7F5;
-      font-size: 9px;
+      font-size: 9.5px;
       line-height: 1.5;
     }
 
@@ -710,6 +741,7 @@ function getStyles(): string {
       margin: 0 0 4px;
       color: ${GREEN};
       font-size: 10px;
+      font-weight: 700;
     }
 
     .instructions ul {
@@ -818,12 +850,16 @@ async function renderCard(
 
   if ("fonts" in document) {
     await document.fonts.ready;
+    try {
+      await document.fonts.load('700 16px "Hind Siliguri"');
+      await document.fonts.load('400 16px "Hind Siliguri"');
+    } catch {
+      // ignore font load fallback errors
+    }
   }
 
   await new Promise<void>((resolve) =>
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => resolve()),
-    ),
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
   );
 
   return container;
@@ -834,8 +870,7 @@ async function renderCard(
 async function cardToCanvas(
   element: HTMLElement,
 ): Promise<HTMLCanvasElement> {
-  const cardElement =
-    element.querySelector<HTMLElement>(".admit-card");
+  const cardElement = element.querySelector<HTMLElement>(".admit-card");
 
   if (!cardElement) {
     throw new Error("Admit card element not found in container.");
@@ -966,18 +1001,10 @@ export async function downloadBulkAdmitCards(
       if (index === 0) {
         pdf = await createPdf(pageHeight);
       } else {
-        pdf!.addPage(
-          [PAGE_WIDTH, pageHeight],
-          "landscape",
-        );
+        pdf!.addPage([PAGE_WIDTH, pageHeight], "landscape");
       }
 
-      addCanvasToPdf(
-        pdf!,
-        canvas,
-        pageHeight,
-        0.92,
-      );
+      addCanvasToPdf(pdf!, canvas, pageHeight, 0.92);
     } finally {
       container.remove();
     }
