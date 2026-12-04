@@ -1,26 +1,87 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { dbConnect } from "@/lib/mongodb";
 import Student from "@/models/Student";
-export async function PATCH(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> }
+
+export const runtime = "nodejs";
+
+type RouteContext = {
+  params: Promise<{ id: string }>;
+};
+
+/* =========================================================
+   GET STUDENT BY STUDENT ID
+   Example: /api/students/STU-001
+========================================================= */
+
+export async function GET(
+  req: NextRequest,
+  { params }: RouteContext
 ) {
   try {
     await dbConnect();
 
     const { id } = await params;
 
+    const student = await Student.findOne({
+      studentId: id.trim(),
+    }).lean();
+
+    if (!student) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Student not found",
+        },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: student,
+    });
+  } catch (error) {
+    console.error("GET student error:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Student fetch করা যায়নি",
+      },
+      { status: 500 }
+    );
+  }
+}
+
+/* =========================================================
+   PATCH - UPDATE STUDENT BY MONGODB OBJECT ID
+========================================================= */
+
+export async function PATCH(
+  req: Request,
+  { params }: RouteContext
+) {
+  try {
+    await dbConnect();
+
+    const { id } = await params;
+
+    // Validate MongoDB ObjectId
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json(
-        { success: false, error: "Invalid student ID" },
+        {
+          success: false,
+          error: "Invalid student ID",
+        },
         { status: 400 }
       );
     }
 
     const body = await req.json();
 
-    // Client থেকে পাঠানো ID পরিবর্তনের চেষ্টা গ্রহণ করা হবে না
+    // Prevent changing protected IDs
     delete body.studentId;
     delete body.deviceUid;
 
@@ -55,6 +116,7 @@ export async function PATCH(
       }
     }
 
+    // Required fields
     const requiredFields = [
       "studentNameEn",
       "studentNameBn",
@@ -96,7 +158,10 @@ export async function PATCH(
 
       if (!allowedShifts.includes(String(updateData.shift))) {
         return NextResponse.json(
-          { success: false, error: "Invalid student shift" },
+          {
+            success: false,
+            error: "Invalid student shift",
+          },
           { status: 400 }
         );
       }
@@ -109,20 +174,32 @@ export async function PATCH(
       updateData.status !== "inactive"
     ) {
       return NextResponse.json(
-        { success: false, error: "Invalid student status" },
+        {
+          success: false,
+          error: "Invalid student status",
+        },
         { status: 400 }
       );
     }
 
+    // Update student
     const updatedStudent = await Student.findByIdAndUpdate(
       id,
-      { $set: updateData },
-      { new: true, runValidators: true }
+      {
+        $set: updateData,
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
     ).lean();
 
     if (!updatedStudent) {
       return NextResponse.json(
-        { success: false, error: "Student পাওয়া যায়নি" },
+        {
+          success: false,
+          error: "Student পাওয়া যায়নি",
+        },
         { status: 404 }
       );
     }
@@ -146,7 +223,10 @@ export async function PATCH(
     }
 
     return NextResponse.json(
-      { success: false, error: "Student update করা যায়নি" },
+      {
+        success: false,
+        error: "Student update করা যায়নি",
+      },
       { status: 500 }
     );
   }

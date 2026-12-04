@@ -38,6 +38,7 @@ export interface MarksheetResult {
 /* =========================================================
    AL HERA COLOR SYSTEM
 ========================================================= */
+
 const COLORS = {
   green: "#006B3F",
   greenDark: "#005632",
@@ -56,13 +57,71 @@ const COLORS = {
   white: "#FFFFFF",
 };
 
-/* A4 dimensions at 96 DPI */
+/* =========================================================
+   INSTITUTE LOGO
+========================================================= */
+
+const INSTITUTE_LOGO_URL =
+  "https://i.ibb.co.com/1J4wtPZT/Whats-App-Image-2026-12-02-at-7-53-50-PM.png";
+
+/* =========================================================
+   BANGLA FONT
+========================================================= */
+
+const BANGLA_FONT_URL =
+  "https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap";
+
+let fontLoadingPromise: Promise<void> | null = null;
+
+async function loadBanglaFont(): Promise<void> {
+  if (typeof document === "undefined") return;
+
+  if (!fontLoadingPromise) {
+    fontLoadingPromise = (async () => {
+      const existingLink = document.querySelector<HTMLLinkElement>(
+        'link[data-marksheet-font="hind-siliguri"]'
+      );
+
+      if (!existingLink) {
+        const link = document.createElement("link");
+
+        link.rel = "stylesheet";
+        link.href = BANGLA_FONT_URL;
+        link.dataset.marksheetFont = "hind-siliguri";
+
+        document.head.appendChild(link);
+
+        await new Promise<void>((resolve) => {
+          link.onload = () => resolve();
+          link.onerror = () => resolve();
+
+          setTimeout(resolve, 8000);
+        });
+      }
+
+      try {
+        await document.fonts.load('16px "Hind Siliguri"');
+        await document.fonts.ready;
+      } catch (error) {
+        console.warn("Hind Siliguri font loading failed:", error);
+      }
+    })();
+  }
+
+  await fontLoadingPromise;
+}
+
+/* =========================================================
+   A4 DIMENSIONS
+========================================================= */
+
 const A4_WIDTH_PX = 794;
 const A4_HEIGHT_PX = 1123;
 
 /* =========================================================
    GPA HELPERS
 ========================================================= */
+
 function getGPAFromMarks(
   obtained: number,
   full: number
@@ -95,6 +154,7 @@ function getOverallGPAFromPercentage(
 /* =========================================================
    IMAGE → BASE64
 ========================================================= */
+
 async function toBase64(url: string): Promise<string> {
   if (!url) return "";
 
@@ -132,17 +192,11 @@ async function toBase64(url: string): Promise<string> {
 /* =========================================================
    SIGNATURE IMAGES
 ========================================================= */
+
 async function getSignatureBase64(
   path: string
 ): Promise<string> {
   return toBase64(path);
-}
-
-interface MarksheetImages {
-  logo: string;
-  photo: string;
-  teacherSignature: string;
-  principalSignature: string;
 }
 
 async function loadSignatureImages(): Promise<{
@@ -164,6 +218,7 @@ async function loadSignatureImages(): Promise<{
 /* =========================================================
    BUILD MARKSHEET HTML
 ========================================================= */
+
 function buildMarksheetHTML(
   data: MarksheetResult,
   logoBase64: string,
@@ -178,6 +233,10 @@ function buildMarksheetHTML(
   const subjects = Array.isArray(data.subjects)
     ? data.subjects
     : [];
+
+  /* =======================================================
+     SUBJECT ROWS
+  ======================================================= */
 
   const subjectRows = subjects.length
     ? subjects
@@ -199,45 +258,62 @@ function buildMarksheetHTML(
                 ? COLORS.white
                 : COLORS.greenLight
             };">
-              <td style="border:1px solid ${
-                COLORS.lightBorder
-              }; padding:5px 4px; font-weight:bold; color:${
-                COLORS.green
-              }; font-size:11px;">
+              <td style="
+                border:1px solid ${COLORS.lightBorder};
+                padding:5px 4px;
+                font-weight:bold;
+                color:${COLORS.green};
+                font-size:11px;
+              ">
                 ${String(index + 1).padStart(2, "0")}
               </td>
 
-              <td style="border:1px solid ${
-                COLORS.lightBorder
-              }; padding:5px 8px; font-weight:500; font-size:11px;">
+              <td style="
+                border:1px solid ${COLORS.lightBorder};
+                padding:5px 8px;
+                font-weight:500;
+                font-size:11px;
+              ">
                 ${subject.subjectName || "-"}
               </td>
 
-              <td style="border:1px solid ${
-                COLORS.lightBorder
-              }; padding:5px 4px; text-align:center; font-size:11px;">
+              <td style="
+                border:1px solid ${COLORS.lightBorder};
+                padding:5px 4px;
+                text-align:center;
+                font-size:11px;
+              ">
                 ${full}
               </td>
 
-              <td style="border:1px solid ${
-                COLORS.lightBorder
-              }; padding:5px 4px; text-align:center; font-weight:bold; color:${
-                COLORS.green
-              }; font-size:11px;">
+              <td style="
+                border:1px solid ${COLORS.lightBorder};
+                padding:5px 4px;
+                text-align:center;
+                font-weight:bold;
+                color:${COLORS.green};
+                font-size:11px;
+              ">
                 ${obtained}
               </td>
 
-              <td style="border:1px solid ${
-                COLORS.lightBorder
-              }; padding:5px 4px; text-align:center; font-size:11px;">
+              <td style="
+                border:1px solid ${COLORS.lightBorder};
+                padding:5px 4px;
+                text-align:center;
+                font-size:11px;
+              ">
                 ${gpa}
               </td>
 
-              <td style="border:1px solid ${
-                COLORS.lightBorder
-              }; padding:5px 4px; text-align:center; font-weight:bold; font-size:11px; color:${
-                grade === "F" ? COLORS.red : COLORS.green
-              };">
+              <td style="
+                border:1px solid ${COLORS.lightBorder};
+                padding:5px 4px;
+                text-align:center;
+                font-weight:bold;
+                font-size:11px;
+                color:${grade === "F" ? COLORS.red : COLORS.green};
+              ">
                 ${grade}
               </td>
             </tr>
@@ -246,15 +322,21 @@ function buildMarksheetHTML(
         .join("")
     : `
         <tr>
-          <td colspan="6" style="border:1px solid ${
-            COLORS.lightBorder
-          }; padding:12px; text-align:center; color:${
-            COLORS.muted
-          }; font-size:11px;">
+          <td colspan="6" style="
+            border:1px solid ${COLORS.lightBorder};
+            padding:12px;
+            text-align:center;
+            color:${COLORS.muted};
+            font-size:11px;
+          ">
             No subject marks available
           </td>
         </tr>
       `;
+
+  /* =======================================================
+     GRADE TABLE
+  ======================================================= */
 
   const gradeRows = [
     ["80-100%", "5.00", "A+"],
@@ -268,31 +350,42 @@ function buildMarksheetHTML(
     .map(
       ([range, gpa, grade]) => `
         <tr>
-          <td style="border:1px solid ${
-            COLORS.lightBorder
-          }; padding:2px 4px; font-weight:500; font-size:9.5px;">
+          <td style="
+            border:1px solid ${COLORS.lightBorder};
+            padding:2px 4px;
+            font-weight:500;
+            font-size:9.5px;
+          ">
             ${range}
           </td>
 
-          <td style="border:1px solid ${
-            COLORS.lightBorder
-          }; padding:2px 4px; font-weight:bold; color:${
-            COLORS.green
-          }; font-size:9.5px;">
+          <td style="
+            border:1px solid ${COLORS.lightBorder};
+            padding:2px 4px;
+            font-weight:bold;
+            color:${COLORS.green};
+            font-size:9.5px;
+          ">
             ${gpa}
           </td>
 
-          <td style="border:1px solid ${
-            COLORS.lightBorder
-          }; padding:2px 4px; font-weight:bold; font-size:9.5px; color:${
-            grade === "F" ? COLORS.red : COLORS.green
-          };">
+          <td style="
+            border:1px solid ${COLORS.lightBorder};
+            padding:2px 4px;
+            font-weight:bold;
+            font-size:9.5px;
+            color:${grade === "F" ? COLORS.red : COLORS.green};
+          ">
             ${grade}
           </td>
         </tr>
       `
     )
     .join("");
+
+  /* =======================================================
+     SUMMARY
+  ======================================================= */
 
   const summaryLines = [
     {
@@ -330,17 +423,26 @@ function buildMarksheetHTML(
     .map(
       ({ label, value, color }) => `
         <tr>
-          <td style="border:1px solid ${
-            COLORS.lightBorder
-          }; background:${COLORS.greenLight}; padding:5px 12px; font-weight:bold; color:${
-            COLORS.green
-          }; width:50%; font-size:11px;">
+          <td style="
+            border:1px solid ${COLORS.lightBorder};
+            background:${COLORS.greenLight};
+            padding:5px 12px;
+            font-weight:bold;
+            color:${COLORS.green};
+            width:50%;
+            font-size:11px;
+          ">
             ${label}
           </td>
 
-          <td style="border:1px solid ${
-            COLORS.lightBorder
-          }; padding:5px 12px; text-align:center; font-weight:bold; color:${color}; font-size:11px;">
+          <td style="
+            border:1px solid ${COLORS.lightBorder};
+            padding:5px 12px;
+            text-align:center;
+            font-weight:bold;
+            color:${color};
+            font-size:11px;
+          ">
             ${value}
           </td>
         </tr>
@@ -348,29 +450,44 @@ function buildMarksheetHTML(
     )
     .join("");
 
+  /* =======================================================
+     STUDENT INFO LINE
+  ======================================================= */
+
   const infoLine = (
     label: string,
     value: string,
     compact = false
   ) => `
-    <div style="display:flex; align-items:baseline; gap:6px; font-size:${
-      compact ? "11px" : "12px"
-    };">
-      <span style="font-weight:bold; color:${
-        COLORS.green
-      }; min-width:${
-        compact ? "45px" : "115px"
-      }; display:inline-block;">
+    <div style="
+      display:flex;
+      align-items:baseline;
+      gap:6px;
+      font-size:${compact ? "11px" : "12px"};
+      font-family:'Hind Siliguri',sans-serif;
+    ">
+      <span style="
+        font-weight:bold;
+        color:${COLORS.green};
+        min-width:${compact ? "45px" : "115px"};
+        display:inline-block;
+      ">
         ${label} :
       </span>
 
-      <span style="color:${
-        COLORS.text
-      }; font-weight:600; flex:1;">
+      <span style="
+        color:${COLORS.text};
+        font-weight:600;
+        flex:1;
+      ">
         ${value}
       </span>
     </div>
   `;
+
+  /* =======================================================
+     PUBLISHED DATE
+  ======================================================= */
 
   const publishedDate = new Date(
     data.createdAt || Date.now()
@@ -383,13 +500,14 @@ function buildMarksheetHTML(
   /* =======================================================
      MARKSHEET HTML
   ======================================================= */
+
   return `
     <div style="
       width:210mm;
       min-height:297mm;
       height:297mm;
       padding:8mm;
-      font-family:'Times New Roman', Times, serif;
+      font-family:'Hind Siliguri',sans-serif;
       color:${COLORS.text};
       box-sizing:border-box;
       position:relative;
@@ -397,7 +515,8 @@ function buildMarksheetHTML(
       background:#ffffff;
     ">
 
-      <!-- WATERMARK -->
+      <!-- LARGE CENTER WATERMARK -->
+
       ${
         logoBase64
           ? `
@@ -406,13 +525,14 @@ function buildMarksheetHTML(
               alt=""
               style="
                 position:absolute;
-                width:145mm;
-                height:145mm;
+                width:185mm;
+                height:185mm;
                 object-fit:contain;
                 left:50%;
                 top:50%;
                 transform:translate(-50%,-50%);
-                opacity:0.055;
+                opacity:0.075;
+                filter:drop-shadow(0 0 12px rgba(0,107,63,0.20));
                 z-index:1;
                 pointer-events:none;
                 user-select:none;
@@ -423,9 +543,14 @@ function buildMarksheetHTML(
       }
 
       <!-- MAIN CONTENT -->
-      <div style="position:relative; z-index:2;">
+
+      <div style="
+        position:relative;
+        z-index:2;
+      ">
 
         <!-- OUTER BORDER -->
+
         <div style="
           border:2px solid ${COLORS.green};
           padding:3px;
@@ -433,6 +558,7 @@ function buildMarksheetHTML(
           box-sizing:border-box;
           position:relative;
         ">
+
           <div style="
             border:1px solid ${COLORS.red};
             padding:6mm;
@@ -441,6 +567,7 @@ function buildMarksheetHTML(
           ">
 
             <!-- HEADER -->
+
             <div style="
               display:flex;
               align-items:center;
@@ -449,7 +576,8 @@ function buildMarksheetHTML(
               border-bottom:2px solid ${COLORS.green};
             ">
 
-              <!-- LOGO -->
+              <!-- INSTITUTE LOGO -->
+
               <div style="
                 width:72px;
                 height:72px;
@@ -463,7 +591,7 @@ function buildMarksheetHTML(
                     ? `
                       <img
                         src="${logoBase64}"
-                        alt="Logo"
+                        alt="Institute Logo"
                         style="
                           width:100%;
                           height:100%;
@@ -476,29 +604,33 @@ function buildMarksheetHTML(
               </div>
 
               <!-- INSTITUTE INFO -->
+
               <div style="
                 flex:1;
                 text-align:center;
                 padding:0 10px;
               ">
+
                 <h1 style="
-                  font-size:22px;
-                  font-weight:bold;
+                  font-family:'Hind Siliguri',sans-serif;
+                  font-size:24px;
+                  font-weight:700;
                   color:${COLORS.green};
-                  letter-spacing:0.5px;
+                  letter-spacing:0.2px;
                   margin:0;
                 ">
-                  আল হেরা মডেল মাদ্রাসা
+                  দারুল আবরার মডেল মাদরাসা
                 </h1>
 
                 <p style="
+                  font-family:'Times New Roman',serif;
                   font-size:13px;
                   font-weight:bold;
                   color:${COLORS.red};
                   margin:3px 0 0 0;
                   letter-spacing:1px;
                 ">
-                  AL HERA MODEL MADRASHA
+                  DARUL ABRAR MODEL MADRASA
                 </p>
 
                 <div style="
@@ -510,7 +642,7 @@ function buildMarksheetHTML(
                 "></div>
 
                 <p style="
-                  font-size:9.5px;
+                  font-size:10px;
                   color:#374151;
                   margin:3px 0 0 0;
                 ">
@@ -518,7 +650,7 @@ function buildMarksheetHTML(
                 </p>
 
                 <p style="
-                  font-size:9.5px;
+                  font-size:10px;
                   color:#374151;
                   margin:1px 0 0 0;
                 ">
@@ -526,34 +658,40 @@ function buildMarksheetHTML(
                 </p>
 
                 <p style="
-                  font-size:9px;
+                  font-size:10px;
                   font-style:italic;
                   color:${COLORS.red};
                   margin:3px 0 0 0;
                 ">
                   "Education is the Backbone of the Nation"
                 </p>
+
               </div>
 
-              <!-- STUDENT PHOTO -->
+              <!-- STUDENT PHOTO - INCREASED SIZE -->
+
               <div style="
-                width:68px;
-                height:82px;
+                width:95px;
+                height:115px;
                 border:2px solid ${COLORS.green};
                 overflow:hidden;
                 flex-shrink:0;
                 background:${COLORS.gray};
+                border-radius:3px;
+                box-shadow:0 2px 6px rgba(0,107,63,0.15);
               ">
                 ${
                   photoBase64
                     ? `
                       <img
                         src="${photoBase64}"
-                        alt="Photo"
+                        alt="Student Photo"
                         style="
                           width:100%;
                           height:100%;
                           object-fit:cover;
+                          object-position:center;
+                          display:block;
                         "
                       />
                     `
@@ -564,16 +702,19 @@ function buildMarksheetHTML(
                         justify-content:center;
                         height:100%;
                         color:${COLORS.green};
-                        font-size:10px;
+                        font-size:12px;
+                        font-weight:bold;
                       ">
                         PHOTO
                       </div>
                     `
                 }
               </div>
+
             </div>
 
             <!-- TITLE -->
+
             <div style="
               display:flex;
               justify-content:center;
@@ -583,7 +724,7 @@ function buildMarksheetHTML(
                 background:${COLORS.green};
                 color:${COLORS.white};
                 padding:6px 40px;
-                font-size:13px;
+                font-size:14px;
                 font-weight:bold;
                 letter-spacing:2px;
                 text-transform:uppercase;
@@ -597,6 +738,7 @@ function buildMarksheetHTML(
             </div>
 
             <!-- STUDENT INFO + GRADE TABLE -->
+
             <div style="
               display:grid;
               grid-template-columns:1fr 55mm;
@@ -605,11 +747,13 @@ function buildMarksheetHTML(
             ">
 
               <!-- STUDENT DETAILS -->
+
               <div style="
                 display:flex;
                 flex-direction:column;
                 gap:2.5mm;
               ">
+
                 ${infoLine(
                   "Student Name",
                   data.studentNameEn || "-"
@@ -646,6 +790,7 @@ function buildMarksheetHTML(
                   gap:3mm;
                   margin-top:1mm;
                 ">
+
                   ${infoLine(
                     "Class",
                     data.admissionClass || "-",
@@ -663,26 +808,32 @@ function buildMarksheetHTML(
                     data.section || "-",
                     true
                   )}
+
                 </div>
+
               </div>
 
               <!-- GRADE TABLE -->
+
               <div>
+
                 <table style="
                   width:100%;
                   border-collapse:collapse;
                   font-size:9.5px;
                   border:1.5px solid ${COLORS.green};
+                  font-family:'Times New Roman',serif;
                 ">
+
                   <thead>
                     <tr style="
                       background:${COLORS.green};
                       color:${COLORS.white};
                     ">
+
                       <th style="
                         border:1px solid ${COLORS.green};
                         padding:3px 4px;
-                        font-weight:bold;
                       ">
                         Marks Range
                       </th>
@@ -690,7 +841,6 @@ function buildMarksheetHTML(
                       <th style="
                         border:1px solid ${COLORS.green};
                         padding:3px 4px;
-                        font-weight:bold;
                       ">
                         GPA
                       </th>
@@ -698,38 +848,44 @@ function buildMarksheetHTML(
                       <th style="
                         border:1px solid ${COLORS.green};
                         padding:3px 4px;
-                        font-weight:bold;
                       ">
                         Grade
                       </th>
+
                     </tr>
                   </thead>
 
                   <tbody style="text-align:center;">
                     ${gradeRows}
                   </tbody>
+
                 </table>
+
               </div>
+
             </div>
 
             <!-- SUBJECT TABLE -->
+
             <table style="
               width:100%;
               border-collapse:collapse;
               font-size:11px;
               border:1.5px solid ${COLORS.green};
             ">
+
               <thead>
+
                 <tr style="
                   background:${COLORS.green};
                   color:${COLORS.white};
                 ">
+
                   <th style="
                     border:1px solid ${COLORS.green};
                     padding:6px 4px;
                     text-align:left;
                     width:10%;
-                    font-weight:bold;
                   ">
                     SL
                   </th>
@@ -738,7 +894,6 @@ function buildMarksheetHTML(
                     border:1px solid ${COLORS.green};
                     padding:6px 8px;
                     text-align:left;
-                    font-weight:bold;
                   ">
                     Subject Name
                   </th>
@@ -748,7 +903,6 @@ function buildMarksheetHTML(
                     padding:6px 4px;
                     text-align:center;
                     width:15%;
-                    font-weight:bold;
                   ">
                     Total Marks
                   </th>
@@ -758,7 +912,6 @@ function buildMarksheetHTML(
                     padding:6px 4px;
                     text-align:center;
                     width:15%;
-                    font-weight:bold;
                   ">
                     Obtained Marks
                   </th>
@@ -768,7 +921,6 @@ function buildMarksheetHTML(
                     padding:6px 4px;
                     text-align:center;
                     width:10%;
-                    font-weight:bold;
                   ">
                     GPA
                   </th>
@@ -778,19 +930,22 @@ function buildMarksheetHTML(
                     padding:6px 4px;
                     text-align:center;
                     width:10%;
-                    font-weight:bold;
                   ">
                     Grade
                   </th>
+
                 </tr>
+
               </thead>
 
               <tbody>
                 ${subjectRows}
               </tbody>
+
             </table>
 
             <!-- SUMMARY TITLE -->
+
             <div style="
               display:flex;
               justify-content:center;
@@ -800,7 +955,7 @@ function buildMarksheetHTML(
                 background:${COLORS.red};
                 color:${COLORS.white};
                 padding:5px 40px;
-                font-size:12px;
+                font-size:13px;
                 font-weight:bold;
                 letter-spacing:2px;
                 text-transform:uppercase;
@@ -812,24 +967,29 @@ function buildMarksheetHTML(
             </div>
 
             <!-- SUMMARY TABLE -->
+
             <div style="
               display:flex;
               justify-content:center;
               margin-top:4mm;
             ">
+
               <table style="
                 width:70%;
                 border-collapse:collapse;
                 font-size:11px;
-                border:1.5px solid ${COLORS.green};
               ">
+
                 <tbody>
                   ${summaryLines}
                 </tbody>
+
               </table>
+
             </div>
 
             <!-- SIGNATURES -->
+
             <div style="
               display:flex;
               justify-content:space-between;
@@ -840,11 +1000,13 @@ function buildMarksheetHTML(
             ">
 
               <!-- CLASS TEACHER SIGNATURE -->
+
               <div style="
                 width:160px;
                 flex-shrink:0;
                 text-align:center;
               ">
+
                 <div style="
                   height:45px;
                   display:flex;
@@ -877,7 +1039,7 @@ function buildMarksheetHTML(
                   padding-top:5px;
                 ">
                   <p style="
-                    font-size:10px;
+                    font-size:11px;
                     font-weight:bold;
                     color:${COLORS.green};
                     margin:0;
@@ -885,14 +1047,17 @@ function buildMarksheetHTML(
                     Class Teacher's Signature
                   </p>
                 </div>
+
               </div>
 
               <!-- PRINCIPAL SIGNATURE -->
+
               <div style="
                 width:160px;
                 flex-shrink:0;
                 text-align:center;
               ">
+
                 <div style="
                   height:45px;
                   display:flex;
@@ -925,7 +1090,7 @@ function buildMarksheetHTML(
                   padding-top:5px;
                 ">
                   <p style="
-                    font-size:10px;
+                    font-size:11px;
                     font-weight:bold;
                     color:${COLORS.green};
                     margin:0;
@@ -933,10 +1098,13 @@ function buildMarksheetHTML(
                     Principal's Signature
                   </p>
                 </div>
+
               </div>
+
             </div>
 
             <!-- FOOTER -->
+
             <div style="
               margin-top:6mm;
               text-align:center;
@@ -944,7 +1112,7 @@ function buildMarksheetHTML(
               padding-top:2mm;
             ">
               <p style="
-                font-size:8px;
+                font-size:9px;
                 color:${COLORS.muted};
                 margin:0;
               ">
@@ -954,18 +1122,24 @@ function buildMarksheetHTML(
 
           </div>
         </div>
+
       </div>
+
     </div>
   `;
 }
 
 /* =========================================================
-   RENDER OFFSCREEN — A4 PX CONTAINER
+   RENDER OFFSCREEN — A4 CONTAINER
 ========================================================= */
+
 async function renderOffscreen(
   html: string,
   pageCount = 1
 ): Promise<HTMLElement> {
+  // Ensure Bangla font is ready before PDF rendering.
+  await loadBanglaFont();
+
   const totalHeight = A4_HEIGHT_PX * pageCount;
 
   const container = document.createElement("div");
@@ -986,6 +1160,7 @@ async function renderOffscreen(
 
   void container.offsetHeight;
 
+  // Wait for images.
   const imgs = container.querySelectorAll("img");
 
   await Promise.all(
@@ -1000,12 +1175,20 @@ async function renderOffscreen(
           img.onload = () => resolve();
           img.onerror = () => resolve();
 
-          setTimeout(resolve, 2000);
+          setTimeout(resolve, 5000);
         })
     )
   );
 
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  // Wait for fonts and layout.
+  try {
+    await document.fonts.load('16px "Hind Siliguri"');
+    await document.fonts.ready;
+  } catch (error) {
+    console.warn("Font rendering warning:", error);
+  }
+
+  await new Promise((resolve) => setTimeout(resolve, 400));
 
   return container;
 }
@@ -1013,9 +1196,12 @@ async function renderOffscreen(
 /* =========================================================
    RENDER CANVAS HELPER
 ========================================================= */
+
 async function renderElementToCanvas(
   element: HTMLElement
 ): Promise<HTMLCanvasElement> {
+  await loadBanglaFont();
+
   const html2pdfModule = await import("html2pdf.js");
 
   const canvas = await html2pdfModule
@@ -1047,15 +1233,16 @@ async function renderElementToCanvas(
 /* =========================================================
    SINGLE PDF
 ========================================================= */
+
 export async function downloadSingleMarksheet(
   result: MarksheetResult
 ): Promise<void> {
+  await loadBanglaFont();
+
   let logoBase64 = "";
 
   try {
-    logoBase64 = await toBase64(
-      "/Images/al-hera-logo.png"
-    );
+    logoBase64 = await toBase64(INSTITUTE_LOGO_URL);
   } catch (error) {
     console.warn("Logo loading failed:", error);
   }
@@ -1133,6 +1320,7 @@ export async function downloadSingleMarksheet(
 /* =========================================================
    BULK PDF
 ========================================================= */
+
 export async function downloadBulkMarksheets(
   results: MarksheetResult[],
   examName: string,
@@ -1140,17 +1328,18 @@ export async function downloadBulkMarksheets(
 ): Promise<void> {
   if (!results.length) return;
 
+  await loadBanglaFont();
+
   let logoBase64 = "";
 
   try {
-    logoBase64 = await toBase64(
-      "/Images/al-hera-logo.png"
-    );
+    logoBase64 = await toBase64(INSTITUTE_LOGO_URL);
   } catch (error) {
     console.warn("Logo loading failed:", error);
   }
 
   // Load signatures once and reuse for every marksheet.
+
   const {
     teacherSignature,
     principalSignature,

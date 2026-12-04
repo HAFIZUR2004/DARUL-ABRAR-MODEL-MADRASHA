@@ -37,12 +37,9 @@ export async function GET() {
 
 /* =========================================================
    GENERATE NEXT STUDENT + DEVICE ID
-   STU-001 => Device UID 1
-   STU-002 => Device UID 2
 ========================================================= */
 
 async function generateNextStudentSequence(): Promise<number> {
-  // Existing Student ID থেকে সর্বোচ্চ serial বের করা
   const latest = await Student.aggregate([
     {
       $match: {
@@ -80,7 +77,7 @@ async function generateNextStudentSequence(): Promise<number> {
 
   const latestNumber = latest[0]?.maxNumber ?? 0;
 
-  // Counter-কে existing Student ID-এর সঙ্গে sync করা
+  // Sync counter with existing student IDs
   const counter = await Counter.findOneAndUpdate(
     { _id: "student" },
     {
@@ -129,8 +126,6 @@ export async function POST(req: Request) {
 
     const body = await req.json();
 
-    /* ---------- Required fields ---------- */
-
     const requiredFields = [
       "studentNameEn",
       "studentNameBn",
@@ -162,8 +157,7 @@ export async function POST(req: Request) {
       }
     }
 
-    /* ---------- Validate shift ---------- */
-
+    // Validate shift
     const allowedShifts = ["1st Shift", "2nd Shift"];
     const shift = String(body.shift).trim();
 
@@ -177,13 +171,13 @@ export async function POST(req: Request) {
       );
     }
 
-    /* ---------- Normalize email ---------- */
-
+    // Normalize email
     const email = String(body.email).trim().toLowerCase();
 
-    /* ---------- Duplicate email check ---------- */
-
-    const existingEmail = await Student.findOne({ email }).lean();
+    // Check duplicate email
+    const existingEmail = await Student.findOne({
+      email,
+    }).lean();
 
     if (existingEmail) {
       return NextResponse.json(
@@ -195,8 +189,7 @@ export async function POST(req: Request) {
       );
     }
 
-    /* ---------- Admission ID ---------- */
-
+    // Optional admission ID
     const admissionId = body.admissionId
       ? String(body.admissionId).trim()
       : undefined;
@@ -217,17 +210,13 @@ export async function POST(req: Request) {
       }
     }
 
-    /* ---------- Generate IDs ---------- */
-
+    // Generate IDs
     const sequence = await generateNextStudentSequence();
 
     const studentId = `STU-${String(sequence).padStart(3, "0")}`;
-
-    // ZKTeco device-এর জন্য numeric UID
     const deviceUid = String(sequence);
 
-    /* ---------- Create Student ---------- */
-
+    // Create student
     const student = await Student.create({
       studentId,
       deviceUid,

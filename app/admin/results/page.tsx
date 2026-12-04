@@ -6,6 +6,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { Hind_Siliguri } from "next/font/google";
 
 import {
   GraduationCap,
@@ -40,6 +41,12 @@ import {
   type MarksheetResult,
 } from "@/lib/result-pdf";
 
+const hindSiliguri = Hind_Siliguri({
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-hind-siliguri",
+});
+
 const inputClass =
   "rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10";
 
@@ -52,12 +59,7 @@ function formatDate(date?: string) {
   });
 }
 
-/**
- * ✅ FIXED: Optional fields → safe access
- * dateOfBirth, department, roll — সবই optional check দিয়ে
- */
 function toMarksheetResult(result: ResultData): MarksheetResult {
-  // ✅ Type-safe access
   const r = result as ResultData & {
     dateOfBirth?: string;
     department?: string;
@@ -74,7 +76,6 @@ function toMarksheetResult(result: ResultData): MarksheetResult {
     studentNameBn: result.studentNameBn,
     fatherName: result.fatherName,
     motherName: result.motherName,
-    // ✅ Safe access — may not exist
     dateOfBirth: r.dateOfBirth,
     studentPhoto: result.studentPhoto,
     examName: result.examName,
@@ -157,7 +158,6 @@ export default function ResultsPage() {
     fetchResults();
   }, [fetchResults]);
 
-  /* ✅ Exams list */
   const exams = useMemo(() => {
     return Array.from(
       new Set(
@@ -166,14 +166,12 @@ export default function ResultsPage() {
     ).sort();
   }, [results]);
 
-  /* ✅ Classes list */
   const classes = useMemo(() => {
     return Array.from(
       new Set(results.map((r) => r.admissionClass).filter(Boolean))
     ).sort();
   }, [results]);
 
-  /* ✅ Filtered results */
   const filteredResults = useMemo(() => {
     const q = search.trim().toLowerCase();
 
@@ -200,7 +198,6 @@ export default function ResultsPage() {
     });
   }, [results, search, statusFilter, examFilter, classFilter]);
 
-  /* ✅ Bulk selected results */
   const selectedExamResults = useMemo(() => {
     if (examFilter === "all") return [];
 
@@ -306,7 +303,9 @@ export default function ResultsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 md:p-6">
+    <div
+      className={`${hindSiliguri.variable} ${hindSiliguri.className} min-h-screen bg-slate-50 p-4 md:p-6`}
+    >
       <div className="mx-auto max-w-[1600px] space-y-6">
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
